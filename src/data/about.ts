@@ -11,6 +11,13 @@ export interface DeskBuild {
   detail: string;
 }
 
+export interface WorkExperience {
+  role: string;
+  org: string;
+  period: string;
+  detail: string;
+}
+
 export const ABOUT = {
   name: "Bernhard Käfer",
   role: "Computer Science at TU Wien",
@@ -35,7 +42,7 @@ export const ABOUT = {
     languages: "German (native), English (fluent)",
   },
   availabilityNote:
-    "I am seeking for internships in Full-Stack engineering, Backend/Infrastructure, and Digital Health. I am experienced in containerized deployments (Docker), networking (Tailscale, Cloudflare Tunnels), and building end to end applications.",
+    "I am seeking full-time internships (during July - August), or menial jobs (8h a week) in Full-Stack engineering, Backend/Infrastructure, and Digital Health. I am experienced in containerized deployments (Docker), networking (Tailscale, Cloudflare Tunnels), and building end to end applications.",
 };
 
 export const SKILL_GROUPS: { id: SkillGroup; label: string }[] = [
@@ -68,6 +75,33 @@ export const SKILLS: SkillItem[] = [
   { name: "Bash / Fish", group: "infra" },
 ];
 
+export const WORK_EXPERIENCE: WorkExperience[] = [
+  {
+    role: "Zivildienst · Rettungssanitäter (EMT)",
+    org: "Rotes Kreuz",
+    period: "9 months · 48h/week",
+    detail: "Certified paramedic/EMT in emergency medical and patient transport service.",
+  },
+  {
+    role: "Electronics & PCB Intern",
+    org: "ZKW Group",
+    period: "1 month · 40h/week",
+    detail: "Worked on circuit boards and electronics for automotive lighting systems.",
+  },
+  {
+    role: "Youth Swim Coach",
+    org: "Swim Club",
+    period: "1 year · 8h/week",
+    detail: "Taught swimming fundamentals and technique to children around age 8.",
+  },
+  {
+    role: "Dance Teaching Assistant & Event Support",
+    org: "Dance School",
+    period: "1 year · 8h/week",
+    detail: "Assisted classes in Standard & Latin ballroom and helped organize events like dance brunches.",
+  },
+];
+
 export const RECENT_BUILDS: DeskBuild[] = [
   {
     title: "Self hosting",
@@ -96,7 +130,19 @@ export const RECENT_BUILDS: DeskBuild[] = [
 ];
 
 export const OFF_SCREEN = [
-  { label: "Dancing", note: "I competed in several standard tournaments in Austria." },
-  { label: "Swimming & Lifting", note: "Former competitive swimmer, it still gets me off my mind." },
-  { label: "Tinkering", note: "Microcontrollers, Linux ricing, and building projects I use." },
+  { 
+    label: "Dancing", 
+    note: "I competed in several standard tournaments in Austria.",
+    icon: "swimming-lifting.svg",
+  },
+  { 
+    label: "Swimming & Lifting", 
+    note: "Former competitive swimmer, it still gets me off my mind.",
+    icon: "dancing.svg",
+  },
+  { 
+    label: "Tinkering", 
+    note: "Microcontrollers, Linux ricing, and building projects I use.",
+    icon: "tinkering.svg",
+  },
 ];

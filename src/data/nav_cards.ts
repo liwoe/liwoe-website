@@ -36,7 +36,7 @@ export const NAV_CARDS: NavCardItem[] = [
     cta: "VIEW PROJECTS",
     href: "/projects",
     variant: "image",
-    image: "/cards/projects.jpeg",
+    image: "/cards/projects.webp",
   },
   {
     id: "blog",
@@ -48,7 +48,7 @@ export const NAV_CARDS: NavCardItem[] = [
     cta: "READ LOGS",
     href: "/blog",
     variant: "image",
-    image: "/cards/blog.jpeg",
+    image: "/cards/blog.webp",
   },
   {
     id: "github",
@@ -72,7 +72,7 @@ export const NAV_CARDS: NavCardItem[] = [
     cta: "VIEW WORKFLOW",
     href: "/workflow",
     variant: "image",
-    image: "/cards/workflow.jpeg",
+    image: "/cards/workflow.webp",
   },
   {
     id: "legal",
@@ -84,6 +84,6 @@ export const NAV_CARDS: NavCardItem[] = [
     cta: "VIEW LEGAL",
     href: "/legal",
     variant: "image",
-    image: "/cards/legal.jpeg",
+    image: "/cards/legal.webp",
   },
 ];

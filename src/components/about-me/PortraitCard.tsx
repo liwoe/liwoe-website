@@ -54,16 +54,6 @@ export default function PortraitCard() {
               filter: "contrast(1.02) saturate(0.92) sepia(0.08)",
             }}
           />
-
-          {/* Soft warm studio sheen following pointer */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-            style={{
-              opacity: hovered ? 0.55 : 0,
-              background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 245, 232, 0.55), transparent 58%)`,
-            }}
-          />
         </div>
 
         <figcaption className="mt-3.5 px-1">

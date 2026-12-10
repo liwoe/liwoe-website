@@ -5,7 +5,7 @@ export const routeLoaders = {
   "/projects": () => import("../pages/Projects"),
   "/blog": () => import("../pages/Blog"),
   //"/workflow": () => import("../pages/Workflow"),
-  //"/legal": () => import("../pages/Legal"),
+  "/legal": () => import("../pages/Legal"),
 } as const;
 
 export type AppRoute = "/" | keyof typeof routeLoaders;
@@ -15,7 +15,7 @@ export const LazyPages = {
   "/projects": lazy(routeLoaders["/projects"]),
   "/blog": lazy(routeLoaders["/blog"]),
   //"/workflow": lazy(routeLoaders["/workflow"]),
-  //"/legal": lazy(routeLoaders["/legal"]),
+  "/legal": lazy(routeLoaders["/legal"]),
 };
 
 const preloaded = new Set<string>();

@@ -29,7 +29,7 @@ export default function ResumeTicket() {
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div className="max-w-xl">
           <h2 className="text-2xl font-bold tracking-tight text-[#FAF7F2]">
-            Want the one-page PDF?
+            Are you intrested in more?
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-[#C9BBB0]">
             {ABOUT.availabilityNote}
