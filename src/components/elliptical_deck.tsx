@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { preloadRoute, loadDeckIndex, saveDeckIndex } from "../routes/loaders";
 import type { NavCardItem } from "../data/nav_cards";
 import BackgroundCanvas, {
   type EllipseMetrics,
@@ -9,6 +10,8 @@ import "./elliptical_deck.css";
 
 interface EllipticalDeckProps {
   cards: NavCardItem[];
+  initialIndex?: number;
+  onNavigate: (href: string) => void | Promise<void>;
 }
 
 const SPLIT_BREAKPOINT = 900;
@@ -29,7 +32,11 @@ const TERMINAL_FONT_STYLES = `
 }
 `;
 
-export function EllipticalDeck({ cards }: EllipticalDeckProps) {
+export function EllipticalDeck({
+  cards,
+  initialIndex,
+  onNavigate,
+}: EllipticalDeckProps) {
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== "undefined" ? window.innerWidth : 1440,
     height: typeof window !== "undefined" ? window.innerHeight : 900,
@@ -40,6 +47,11 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mobileTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const startIdx = useMemo(() => {
+    const base = initialIndex ?? loadDeckIndex(cards.length);
+    return Math.max(0, Math.min(Math.max(0, cards.length - 1), base));
+  }, [initialIndex, cards.length]);
+
   const [stageRect, setStageRect] = useState<StageBounds>(() => ({
     left: isSplit ? Math.round(viewport.width * 0.35) : 0,
     top: isSplit ? 0 : 64,
@@ -47,8 +59,8 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
     height: isSplit ? viewport.height : Math.max(320, viewport.height - 124),
   }));
 
-  const targetIndexRef = useRef(0);
-  const smoothIndexRef = useRef(0);
+  const targetIndexRef = useRef(startIdx);
+  const smoothIndexRef = useRef(startIdx);
   const snapTimerRef = useRef<number | null>(null);
   const touchStateRef = useRef<{
     startX: number;
@@ -60,7 +72,7 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
     moved: boolean;
   } | null>(null);
 
-  const [displayIndex, setDisplayIndex] = useState(0);
+  const [displayIndex, setDisplayIndex] = useState(startIdx);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const clampIndex = useCallback(
@@ -106,9 +118,12 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
     if (card.external) {
       window.open(card.href, "_blank", "noopener,noreferrer");
     } else {
-      window.location.href = card.href;
+      void saveDeckIndex(focusedIndex, cards.length);
+      void onNavigate(card.href);
     }
   }, []);
+
+  
 
   // Measure viewport & exact stage bounds so cards never overlap UI on any screen size
   useEffect(() => {
@@ -297,6 +312,44 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
 
   const focusedIndex = clampIndex(Math.round(displayIndex));
   const activeCard = cards[focusedIndex] ?? cards[0];
+
+  // Persist focused card index so returning to the deck restores it
+  useEffect(() => {
+    saveDeckIndex(focusedIndex, cards.length);
+  }, [focusedIndex, cards.length]);
+
+  // Buffer focused card's route chunk ahead of time
+  useEffect(() => {
+    if (activeCard && !activeCard.external) {
+      void preloadRoute(activeCard.href);
+    }
+  }, [activeCard]);
+
+  useEffect(() => {
+    if (activeCard && !activeCard.external) {
+      void preloadRoute(activeCard.href);
+    }
+  }, [activeCard]);
+  
+  // Buffer card images during idle time so switching cards feels instant
+  useEffect(() => {
+    const urls = cards
+      .map((c) => c.image)
+      .filter((src): src is string => Boolean(src));
+    if (urls.length === 0) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      urls.forEach((src) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src;
+        // Force bitmap decode off the main thread before the card enters view
+        img.decode?.().catch(() => {});
+      });
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [cards]);
 
   // Keep active link centered in the mobile horizontal nav strip
   useEffect(() => {
@@ -561,7 +614,9 @@ export function EllipticalDeck({ cards }: EllipticalDeckProps) {
               <NavCard
                 card={card}
                 isFocused={isFocused}
+                priority={Math.abs(index - focusedIndex) <= 1}
                 onFocusRequest={() => jumpToCard(index)}
+                onNavigate={onNavigate}
               />
             </div>
           );

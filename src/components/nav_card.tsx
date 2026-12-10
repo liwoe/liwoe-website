@@ -1,14 +1,51 @@
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { NavCardItem } from "../data/nav_cards";
 
 interface NavCardProps {
   card: NavCardItem;
   isFocused: boolean;
+  priority?: boolean;
   onFocusRequest: () => void;
+  onNavigate: (href: string) => void | Promise<void>;
 }
 
-function CardGraphic({ variant }: { variant: NavCardItem["variant"] }) {
-  switch (variant) {
+function CardGraphic({
+  card,
+  priority = false,
+}: {
+  card: NavCardItem;
+  priority?: boolean;
+}) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [card.image]);
+
+  if (card.variant === "image" && card.image) {
+    return (
+      <div className="relative h-full w-full bg-[#F6F2EB] [contain:strict]">
+        <img
+          ref={imgRef}
+          src={card.image}
+          alt={card.title}
+          draggable={false}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
+          onLoad={() => setLoaded(true)}
+          className={`h-full w-full transform-gpu object-cover object-center transition-opacity duration-300 [backface-visibility:hidden] ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
+    );
+  }
+
+  switch (card.variant) {
     case "dossier":
       return (
         <div className="flex h-full w-full flex-col justify-between p-4 font-mono text-[11px] text-[#141413]/75">
@@ -26,32 +63,6 @@ function CardGraphic({ variant }: { variant: NavCardItem["variant"] }) {
           <div className="flex justify-between text-[10px] tracking-wider text-[#141413]/50">
             <span>SYSTEMS · HARDWARE</span>
             <span>VIENNA</span>
-          </div>
-        </div>
-      );
-    case "blueprint":
-      return (
-        <svg viewBox="0 0 260 130" className="h-full w-full" fill="none">
-          <rect x="24" y="22" width="76" height="86" rx="8" stroke="#141413" strokeWidth="1.5" />
-          <rect x="122" y="22" width="114" height="36" rx="6" stroke="#141413" strokeWidth="1.5" />
-          <rect x="122" y="72" width="114" height="36" rx="6" stroke="#E85D2A" strokeWidth="1.7" />
-          <path d="M100 65 H122" stroke="#E85D2A" strokeWidth="1.6" />
-          <circle cx="62" cy="65" r="14" stroke="#141413" strokeDasharray="3 3" strokeWidth="1.3" />
-          <circle cx="62" cy="65" r="3" fill="#E85D2A" />
-        </svg>
-      );
-    case "editorial":
-      return (
-        <div className="flex h-full w-full flex-col justify-between p-4">
-          <div className="flex items-center justify-between font-mono text-[10px] tracking-wider">
-            <span className="text-[#E85D2A]">ISSUE // NOTES</span>
-            <span className="text-[#141413]/40">MDX</span>
-          </div>
-          <div className="space-y-2">
-            <div className="h-2.5 w-4/5 rounded-sm bg-[#141413]/80" />
-            <div className="h-1.5 w-full rounded-sm bg-[#141413]/20" />
-            <div className="h-1.5 w-11/12 rounded-sm bg-[#141413]/20" />
-            <div className="h-1.5 w-3/4 rounded-sm bg-[#141413]/15" />
           </div>
         </div>
       );
@@ -73,40 +84,18 @@ function CardGraphic({ variant }: { variant: NavCardItem["variant"] }) {
           </div>
         </div>
       );
-    case "circuit":
-      return (
-        <svg viewBox="0 0 260 130" className="h-full w-full" fill="none">
-          <rect x="30" y="30" width="66" height="70" rx="7" stroke="#141413" strokeWidth="1.5" />
-          <path d="M96 48 H150 V34 H218" stroke="#E85D2A" strokeWidth="1.8" />
-          <path d="M96 82 H166 V96 H218" stroke="#141413" strokeWidth="1.4" strokeOpacity="0.55" />
-          <circle cx="218" cy="34" r="5" fill="#E85D2A" />
-          <circle cx="218" cy="96" r="5" stroke="#141413" strokeWidth="1.6" />
-        </svg>
-      );
-    case "signal":
-      return (
-        <svg viewBox="0 0 260 130" className="h-full w-full" fill="none">
-          <path
-            d="M18 65 C 52 18, 84 112, 120 65 S 188 18, 242 65"
-            stroke="#E85D2A"
-            strokeWidth="2"
-          />
-          <line
-            x1="18"
-            y1="65"
-            x2="242"
-            y2="65"
-            stroke="#141413"
-            strokeOpacity="0.18"
-            strokeDasharray="3 3"
-          />
-          <circle cx="120" cy="65" r="5" fill="#141413" />
-        </svg>
-      );
+    default:
+      return null;
   }
 }
 
-export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
+function NavCardInner({
+  card,
+  isFocused,
+  priority = false,
+  onFocusRequest,
+  onNavigate,
+}: NavCardProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCardClick = async (e: React.MouseEvent) => {
@@ -125,7 +114,7 @@ export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1800);
       } catch {
-        window.location.href = card.href;
+        void onNavigate(card.href);
       }
       return;
     }
@@ -133,7 +122,7 @@ export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
     if (card.external) {
       window.open(card.href, "_blank", "noopener,noreferrer");
     } else {
-      window.location.href = card.href;
+      void onNavigate(card.href);
     }
   };
 
@@ -142,17 +131,26 @@ export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
       onClick={handleCardClick}
       role="button"
       tabIndex={0}
+      style={isFocused ? { viewTransitionName: "active-card" } : undefined}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           handleCardClick(e as unknown as React.MouseEvent);
         }
       }}
-      className={`group flex h-[clamp(440px,62vh,545px)] w-[clamp(340px,27vw,430px)] cursor-pointer flex-col justify-between rounded-[24px] border bg-[#ECEBE4] p-6 text-[#141413] transition-[transform,scale,border-color,box-shadow,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none hover:scale-[1.1] sm:p-7 ${
+      className={`group relative flex h-[clamp(440px,62vh,545px)] w-[clamp(340px,27vw,430px)] transform-gpu cursor-pointer flex-col justify-between rounded-[24px] border bg-[#ECEBE4] p-6 text-[#141413] transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none will-change-transform [backface-visibility:hidden] [contain:layout_paint] hover:scale-[1.06] sm:p-7 ${
         isFocused
-          ? "border-[#E85D2A] shadow-[0_36px_95px_rgba(232,93,42,0.22),0_22px_55px_rgba(0,0,0,0.7)]"
-          : "border-[#141413]/20 brightness-[0.86] shadow-[0_20px_50px_rgba(0,0,0,0.65)] hover:brightness-100"
+          ? "border-[#E85D2A] shadow-[0_24px_65px_rgba(0,0,0,0.65)]"
+          : "border-[#141413]/20 shadow-[0_18px_45px_rgba(0,0,0,0.55)]"
       }`}
     >
+      {/* Cheap GPU-composited dim overlay */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-10 rounded-[24px] bg-black/15 transition-opacity duration-300 ${
+          isFocused ? "opacity-0" : "opacity-100 group-hover:opacity-0"
+        }`}
+      />
+
       {/* Top bar */}
       <div className="flex items-center justify-between font-mono text-[11px] font-semibold tracking-wider text-[#141413]/55">
         <span className="rounded-md border border-[#141413]/15 bg-[#141413]/[0.03] px-2.5 py-1">
@@ -165,7 +163,7 @@ export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
 
       {/* Graphic window */}
       <div className="my-4 h-44 w-full overflow-hidden rounded-2xl border border-[#141413]/10 bg-[#E2E0D5] sm:h-52">
-        <CardGraphic variant={card.variant} />
+        <CardGraphic card={card} priority={priority || isFocused} />
       </div>
 
       {/* Copy */}
@@ -210,5 +208,14 @@ export function NavCard({ card, isFocused, onFocusRequest }: NavCardProps) {
     </article>
   );
 }
+
+export const NavCard = memo(
+  NavCardInner,
+  (prev, next) =>
+    prev.card === next.card &&
+    prev.isFocused === next.isFocused &&
+    prev.priority === next.priority &&
+    prev.onNavigate === next.onNavigate
+);
 
 export default NavCard;

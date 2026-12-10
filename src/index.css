@@ -1,1 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
+
+::view-transition-group(active-card) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(active-card),
+::view-transition-new(active-card) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.deck-terminal-font {
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-feature-settings: "liga" 1, "calt" 1;
+}

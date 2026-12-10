@@ -9,7 +9,8 @@ export interface NavCardItem {
   external?: boolean;
   secondaryCta?: { label: string; href: string };
   copyValue?: string;
-  variant: "dossier" | "blueprint" | "editorial" | "terminal" | "circuit" | "signal";
+  variant: "dossier" | "terminal" | "image";
+  image?: string;
 }
 
 export const NAV_CARDS: NavCardItem[] = [
@@ -34,7 +35,8 @@ export const NAV_CARDS: NavCardItem[] = [
       "Deep dives into production builds, systems architecture, and interactive prototypes from scratch.",
     cta: "VIEW PROJECTS",
     href: "/projects",
-    variant: "blueprint",
+    variant: "image",
+    image: "/cards/projects.jpeg",
   },
   {
     id: "blog",
@@ -45,7 +47,8 @@ export const NAV_CARDS: NavCardItem[] = [
       "Write-ups on debugging gnarly problems, system design trade-offs, and technical experiments.",
     cta: "READ LOGS",
     href: "/blog",
-    variant: "editorial",
+    variant: "image",
+    image: "/cards/blog.jpeg",
   },
   {
     id: "github",
@@ -60,26 +63,27 @@ export const NAV_CARDS: NavCardItem[] = [
     variant: "terminal",
   },
   {
-    id: "lab",
+    id: "workflow",
     index: "05",
-    tag: "EMBEDDED & INFRA",
-    title: "Lab & Hardware",
+    tag: "LINUX // SETUP",
+    title: "Workflow",
     subtitle:
-      "Microcontroller builds, physical interfaces, and self-hosted infrastructure running at home.",
-    cta: "ENTER LAB",
-    href: "/lab",
-    variant: "circuit",
+      "My daily Arch / CachyOS environment, Hyprland config, terminal tooling, and dotfiles.",
+    cta: "VIEW WORKFLOW",
+    href: "/workflow",
+    variant: "image",
+    image: "/cards/workflow.jpeg",
   },
   {
-    id: "contact",
+    id: "legal",
     index: "06",
-    tag: "DIRECT CHANNEL",
-    title: "Contact",
+    tag: "IMPRESSUM // GDPR",
+    title: "Legal & Privacy",
     subtitle:
-      "Hiring, collaborating, or talking engineering? Copy my email in one click or reach out directly.",
-    cta: "COPY EMAIL",
-    href: "mailto:hello@nozomi-home.art",
-    copyValue: "hello@nozomi-home.art",
-    variant: "signal",
+      "Impressum, privacy policy, site disclosures, and how data is handled on this domain.",
+    cta: "VIEW LEGAL",
+    href: "/legal",
+    variant: "image",
+    image: "/cards/legal.jpeg",
   },
 ];
