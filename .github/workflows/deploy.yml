@@ -42,7 +42,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            cd ~/docker/liwoe-wesbite
+            cd ~/docker/liwoe-website
             docker compose pull liwoe-website
             docker compose up -d liwoe-website
             docker image prune -f
