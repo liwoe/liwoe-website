@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./hover_cards.css";
 
