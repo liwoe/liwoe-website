@@ -15,9 +15,8 @@ export default function HelloWorldPost() {
   return (
     <>
       <p>
-        Most technical blogs force linear chronology onto nonlinear ideas. A
-        debugging session on memory layout turns into a custom allocator, which
-        eventually spirals into writing a tiny compiler backend.
+        I have decided to start this personal blog, in order to learn new stuff, and also to share my opinion on certain topics.
+        This blog will be written <b>fully without</b> any AI slop at all.
       </p>
 
       <h2 className="pt-3 font-mono text-lg font-bold tracking-tight text-[#141413]">
